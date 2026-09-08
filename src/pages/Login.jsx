@@ -7,13 +7,23 @@ function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  const passwordConditions = {
+    length: password.length >= 8 && password.length <= 16,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[^A-Za-z0-9]/.test(password),
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
+    setIsLoading(true);
 
     try {
       const data = await login(username, password);
@@ -29,6 +39,8 @@ function Login() {
       } else {
         setError("Unable to connect to Auth Service");
       }
+
+      setIsLoading(false);
     }
   };
 
@@ -42,32 +54,7 @@ function Login() {
 
           <div className="brand">
             <div className="brand-icon">
-              <svg
-                viewBox="0 0 48 48"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M19 29L15.5 32.5C11.91 36.09 6.09 36.09 2.5 32.5C-1.09 28.91 -1.09 23.09 2.5 19.5L11.5 10.5C15.09 6.91 20.91 6.91 24.5 10.5C26.29 12.29 27.19 14.64 27.19 17"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-
-                <path
-                  d="M29 19L32.5 15.5C36.09 11.91 41.91 11.91 45.5 15.5C49.09 19.09 49.09 24.91 45.5 28.5L36.5 37.5C32.91 41.09 27.09 41.09 23.5 37.5C21.71 35.71 20.81 33.36 20.81 31"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-
-                <path
-                  d="M17 31L31 17"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <span className="brand-arrow">↗</span>
             </div>
 
             <div>
@@ -121,10 +108,14 @@ function Login() {
                     id="username"
                     type="text"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      setError("");
+                    }}
                     placeholder="Enter your username"
                     autoComplete="username"
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
@@ -165,10 +156,14 @@ function Login() {
                     id="password"
                     type={showPassword ? "text" : "password"}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setError("");
+                    }}
                     placeholder="Enter your password"
                     autoComplete="current-password"
                     required
+                    disabled={isLoading}
                   />
 
                   <button
@@ -178,6 +173,7 @@ function Login() {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
+                    disabled={isLoading}
                   >
                     {showPassword ? (
                       <svg viewBox="0 0 24 24" fill="none">
@@ -228,13 +224,106 @@ function Login() {
                     )}
                   </button>
                 </div>
+
+                {/* Password Conditions */}
+
+                {password.length > 0 && (
+                  <div className="password-conditions">
+                    <p className="password-conditions-title">
+                      Password must contain:
+                    </p>
+
+                    <div
+                      className={
+                        passwordConditions.length
+                          ? "password-condition valid"
+                          : "password-condition"
+                      }
+                    >
+                      <span className="condition-icon">
+                        {passwordConditions.length ? "✓" : "○"}
+                      </span>
+
+                      <span>8–16 characters</span>
+                    </div>
+
+                    <div
+                      className={
+                        passwordConditions.uppercase
+                          ? "password-condition valid"
+                          : "password-condition"
+                      }
+                    >
+                      <span className="condition-icon">
+                        {passwordConditions.uppercase ? "✓" : "○"}
+                      </span>
+
+                      <span>1 uppercase letter</span>
+                    </div>
+
+                    <div
+                      className={
+                        passwordConditions.lowercase
+                          ? "password-condition valid"
+                          : "password-condition"
+                      }
+                    >
+                      <span className="condition-icon">
+                        {passwordConditions.lowercase ? "✓" : "○"}
+                      </span>
+
+                      <span>1 lowercase letter</span>
+                    </div>
+
+                    <div
+                      className={
+                        passwordConditions.number
+                          ? "password-condition valid"
+                          : "password-condition"
+                      }
+                    >
+                      <span className="condition-icon">
+                        {passwordConditions.number ? "✓" : "○"}
+                      </span>
+
+                      <span>1 number</span>
+                    </div>
+
+                    <div
+                      className={
+                        passwordConditions.special
+                          ? "password-condition valid"
+                          : "password-condition"
+                      }
+                    >
+                      <span className="condition-icon">
+                        {passwordConditions.special ? "✓" : "○"}
+                      </span>
+
+                      <span>1 special character</span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Sign In */}
 
-              <button type="submit" className="signin-button">
-                <span>Sign In</span>
-                <span className="arrow">→</span>
+              <button
+                type="submit"
+                className="signin-button"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <span className="button-spinner"></span>
+                    <span>Signing In...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <span className="arrow">→</span>
+                  </>
+                )}
               </button>
             </form>
 
@@ -274,7 +363,6 @@ function Login() {
 
           <div className="chain-decoration">
             <div className="chain-ring ring-one"></div>
-
             <div className="chain-ring ring-two"></div>
           </div>
 
