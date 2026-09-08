@@ -805,7 +805,9 @@ body {
   color: #ffffff;
   flex-shrink: 0;
   box-shadow: 0 5px 12px rgba(52, 120, 246, 0.18);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .navbar-brand-arrow {
@@ -1341,7 +1343,6 @@ body {
   flex-direction: column;
 }
 
-
 .register-content {
   width: 100%;
   max-width: 510px;
@@ -1844,4 +1845,73 @@ body {
 .register-button:disabled {
   cursor: not-allowed;
   opacity: 0.85;
+}
+
+.not-found-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #f5f8ff 0%, #eef3ff 100%);
+}
+
+.not-found-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 48px 40px;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 18px 50px rgba(30, 50, 90, 0.08);
+}
+
+.not-found-card .brand-icon {
+  margin: 0 auto 24px;
+}
+
+.not-found-code {
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary);
+  margin-bottom: 16px;
+}
+
+.not-found-card h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  color: var(--text);
+}
+
+.not-found-card p {
+  margin: 0 auto 28px;
+  max-width: 400px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.back-home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.back-home-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(52, 120, 246, 0.2);
+}
+
+.back-home-button span {
+  font-size: 18px;
 }
