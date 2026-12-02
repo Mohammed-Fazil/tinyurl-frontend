@@ -1,161 +1,223 @@
-import { useEffect, useState } from "react";
-import { deleteUrl, getUserUrls } from "../services/urlService";
+import { useState } from "react";
+import CopyButton from "./CopyButton";
+import {
+  AlertIcon,
+  ArrowUpRightIcon,
+  LinkIcon,
+  RefreshIcon,
+  TrashIcon,
+} from "./icons";
 
-function UrlList({ refreshKey }) {
-  const [urls, setUrls] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+function parseShortUrl(shortUrl) {
+  try {
+    const parsed = new URL(shortUrl);
+    return {
+      domain: parsed.host,
+      code: parsed.pathname.replace(/^\/+/, ""),
+    };
+  } catch {
+    return { domain: shortUrl, code: "" };
+  }
+}
 
-  const loadUrls = async () => {
-    try {
-      setLoading(true);
-      setError("");
+function formatDate(value) {
+  const date = new Date(value);
 
-      const data = await getUserUrls();
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
 
-      setUrls(data);
-    } catch (error) {
-      if (error.response) {
-        setError(error.response.data?.message || "Unable to load your URLs");
-      } else {
-        setError("Unable to connect to TinyURL Service");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(date);
+}
 
-  useEffect(() => {
-    loadUrls();
-  }, [refreshKey]);
+function focusCreateInput() {
+  const input = document.getElementById("url-input");
+
+  if (!input) {
+    return;
+  }
+
+  input.scrollIntoView({ behavior: "smooth", block: "center" });
+  input.focus({ preventScroll: true });
+}
+
+function EmptyState() {
+  return (
+    <div className="empty">
+      <span className="empty-icon">
+        <LinkIcon size={20} />
+      </span>
+      <h3>No links yet</h3>
+      <p>Shorten your first link and it will show up here.</p>
+      <button
+        type="button"
+        className="button button--secondary button--sm"
+        onClick={focusCreateInput}
+      >
+        Create a link
+      </button>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="skeleton-list" aria-hidden="true">
+      {[0, 1, 2].map((row) => (
+        <div className="skeleton-row" key={row}>
+          <span className="skeleton" style={{ width: "58%" }} />
+          <span className="skeleton" style={{ width: "84%" }} />
+          <span className="skeleton" style={{ width: "46%" }} />
+          <span className="skeleton" style={{ width: "64%" }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function UrlList({ urls, loading, error, onDelete, onRetry }) {
+  const [confirmingId, setConfirmingId] = useState(null);
 
   const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this URL?",
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
     try {
-      setError("");
-
-      await deleteUrl(id);
-
-      setUrls((currentUrls) => currentUrls.filter((url) => url.id !== id));
-    } catch (error) {
-      if (error.response) {
-        setError(error.response.data?.message || "Unable to delete URL");
-      } else {
-        setError("Unable to connect to TinyURL Service");
-      }
+      await onDelete(id);
+      setConfirmingId(null);
+    } catch {
+      setConfirmingId(null);
     }
   };
 
-  /*
-   * While loading, don't display the URL list.
-   */
-  if (loading) {
-    return null;
-  }
-
-  /*
-   * If there are no URLs, don't display
-   * the "Your URLs" section at all.
-   */
-  if (urls.length === 0 && !error) {
-    return null;
-  }
-
   return (
-    <div className="url-list-card">
-      <div className="url-list-header">
+    <section className="card list-card" aria-labelledby="links-title">
+      <div className="card-head list-head">
         <div>
-          <h2>Your URLs</h2>
-
-          <p>Manage your shortened URLs</p>
+          <h2 id="links-title">Your links</h2>
+          <p>Every link you have shortened.</p>
         </div>
 
-        <span className="url-count">{urls.length}</span>
+        <span className="count" aria-label={`${urls.length} links`}>
+          {urls.length}
+        </span>
       </div>
 
-      {error && <p className="error-message">{error}</p>}
-
-      {urls.length > 0 && (
-        <div className="url-list">
-          {urls.map((url) => (
-            <div className="url-item" key={url.id}>
-              <div className="url-information">
-                <a
-                  className="short-url"
-                  href={url.shortUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {url.shortUrl}
-                </a>
-
-                <span className="original-url">{url.originalUrl}</span>
-
-                <span className="created-date">
-                  {new Date(url.createdAt).toLocaleString()}
-                </span>
-              </div>
-
-              <button
-                className="delete-button"
-                onClick={() => handleDelete(url.id)}
-                aria-label="Delete URL"
-                title="Delete URL"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M4 7H20"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-
-                  <path
-                    d="M9 7V5.5C9 4.67 9.67 4 10.5 4H13.5C14.33 4 15 4.67 15 5.5V7"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-
-                  <path
-                    d="M18 7L17.35 18.2C17.29 19.22 16.44 20 15.42 20H8.58C7.56 20 6.71 19.22 6.65 18.2L6 7"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-
-                  <path
-                    d="M10 11V16"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-
-                  <path
-                    d="M14 11V16"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
-            </div>
-          ))}
+      {error && (
+        <div className="alert alert--danger list-alert" role="alert">
+          <AlertIcon size={16} />
+          <span>{error}</span>
+          <button type="button" className="alert-action" onClick={onRetry}>
+            <RefreshIcon size={14} />
+            Retry
+          </button>
         </div>
       )}
-    </div>
+
+      {loading ? (
+        <Skeleton />
+      ) : urls.length === 0 ? (
+        error ? null : <EmptyState />
+      ) : (
+        <div
+          className="link-table"
+          role="table"
+          aria-label="Your shortened links"
+        >
+          <div className="link-table-head" role="row">
+            <span role="columnheader">Short link</span>
+            <span role="columnheader">Destination</span>
+            <span role="columnheader">Created</span>
+            <span role="columnheader" className="sr-only">
+              Actions
+            </span>
+          </div>
+
+          {urls.map((url) => {
+            const { domain, code } = parseShortUrl(url.shortUrl);
+
+            return (
+              <div className="link-row" role="row" key={url.id}>
+                <div className="link-cell link-cell--short" role="cell">
+                  <a
+                    className="short-link"
+                    href={url.shortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span className="short-link-domain">{domain}</span>
+                    <span className="short-link-code">/{code}</span>
+                  </a>
+                </div>
+
+                <div className="link-cell link-cell--dest" role="cell">
+                  <span className="dest" title={url.originalUrl}>
+                    {url.originalUrl}
+                  </span>
+                </div>
+
+                <div className="link-cell link-cell--date" role="cell">
+                  <time dateTime={url.createdAt}>
+                    {formatDate(url.createdAt)}
+                  </time>
+                </div>
+
+                <div className="link-cell link-cell--actions" role="cell">
+                  {confirmingId === url.id ? (
+                    <span className="confirm">
+                      <button
+                        type="button"
+                        className="button button--danger button--sm"
+                        onClick={() => handleDelete(url.id)}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        className="button button--ghost button--sm"
+                        onClick={() => setConfirmingId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </span>
+                  ) : (
+                    <>
+                      <CopyButton
+                        value={url.shortUrl}
+                        iconOnly
+                        label="Copy short link"
+                      />
+
+                      <a
+                        className="icon-button"
+                        href={url.shortUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Open short link"
+                        title="Open"
+                      >
+                        <ArrowUpRightIcon size={16} />
+                      </a>
+
+                      <button
+                        type="button"
+                        className="icon-button icon-button--danger"
+                        onClick={() => setConfirmingId(url.id)}
+                        aria-label="Delete link"
+                        title="Delete"
+                      >
+                        <TrashIcon size={16} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
+import Logo from "./Logo";
+import { LogoutIcon } from "./icons";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -9,51 +11,29 @@ function Navbar() {
   };
 
   return (
-    <nav className="navbar">
-      <div className="navbar-container">
-        <Link to="/dashboard" className="navbar-brand">
-          <span className="navbar-brand-icon">
-            <span className="navbar-brand-arrow">↗</span>
-          </span>
-
-          <span className="navbar-brand-text">
-            Tiny<span>URL</span>
-          </span>
+    <header className="topbar">
+      <div className="topbar-inner">
+        <Link
+          to="/dashboard"
+          className="topbar-brand"
+          aria-label="TinyURL dashboard"
+        >
+          <Logo />
         </Link>
 
-        <button className="logout-button" onClick={handleLogout} title="Logout">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="button button--ghost button--sm"
+            onClick={handleLogout}
+            aria-label="Log out"
           >
-            <path
-              d="M10 17L15 12L10 7"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            <path
-              d="M15 12H4"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-
-            <path
-              d="M14 4H18C19.1 4 20 4.9 20 6V18C20 19.1 19.1 20 18 20H14"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <span>Logout</span>
-        </button>
+            <LogoutIcon size={16} />
+            <span className="logout-label">Log out</span>
+          </button>
+        </div>
       </div>
-    </nav>
+    </header>
   );
 }
 

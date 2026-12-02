@@ -1,6 +1,76 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthAside from "../components/AuthAside";
+import Logo from "../components/Logo";
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  AtSignIcon,
+  CheckIcon,
+  CircleIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  MailIcon,
+  UserIcon,
+} from "../components/icons";
 import { register } from "../services/authService";
+
+const conditions = [
+  {
+    key: "length",
+    label: "8–16 characters",
+    test: (value) => value.length >= 8 && value.length <= 16,
+  },
+  {
+    key: "uppercase",
+    label: "One uppercase letter",
+    test: (value) => /[A-Z]/.test(value),
+  },
+  {
+    key: "lowercase",
+    label: "One lowercase letter",
+    test: (value) => /[a-z]/.test(value),
+  },
+  {
+    key: "number",
+    label: "One number",
+    test: (value) => /[0-9]/.test(value),
+  },
+  {
+    key: "special",
+    label: "One special character",
+    test: (value) => /[^A-Za-z0-9]/.test(value),
+  },
+];
+
+function PasswordConditions({ password }) {
+  return (
+    <div className="conditions">
+      <p className="conditions-title">Password must contain</p>
+
+      <ul className="conditions-list">
+        {conditions.map((condition) => {
+          const met = condition.test(password);
+
+          return (
+            <li
+              key={condition.key}
+              className={met ? "condition is-met" : "condition"}
+            >
+              {met ? (
+                <CheckIcon size={14} strokeWidth={2} />
+              ) : (
+                <CircleIcon size={14} />
+              )}
+              <span>{condition.label}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 function Register() {
   const navigate = useNavigate();
@@ -16,21 +86,12 @@ function Register() {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const passwordConditions = {
-    length: password.length >= 8 && password.length <= 16,
-    uppercase: /[A-Z]/.test(password),
-    lowercase: /[a-z]/.test(password),
-    number: /[0-9]/.test(password),
-    special: /[^A-Za-z0-9]/.test(password),
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    // Username validation
     if (!username.trim()) {
       setError("Username is required");
       return;
@@ -41,19 +102,16 @@ function Register() {
       return;
     }
 
-    // Email validation
     if (!email.trim()) {
       setError("Email is required");
       return;
     }
 
-    // Full name validation
     if (!fullName.trim()) {
       setError("Full name is required");
       return;
     }
 
-    // Password validation
     if (!password) {
       setError("Password is required");
       return;
@@ -65,22 +123,22 @@ function Register() {
     }
 
     if (!/[a-z]/.test(password)) {
-      setError("Password must contain at least 1 lowercase letter");
+      setError("Password must contain at least one lowercase letter");
       return;
     }
 
     if (!/[A-Z]/.test(password)) {
-      setError("Password must contain at least 1 uppercase letter");
+      setError("Password must contain at least one uppercase letter");
       return;
     }
 
     if (!/[0-9]/.test(password)) {
-      setError("Password must contain at least 1 digit");
+      setError("Password must contain at least one number");
       return;
     }
 
     if (!/[^A-Za-z0-9]/.test(password)) {
-      setError("Password must contain at least 1 special character");
+      setError("Password must contain at least one special character");
       return;
     }
 
@@ -89,7 +147,7 @@ function Register() {
     try {
       await register(username, email, fullName, password);
 
-      setSuccess("Account created successfully. Redirecting to login...");
+      setSuccess("Account created. Redirecting to sign in.");
 
       setTimeout(() => {
         navigate("/login");
@@ -98,7 +156,7 @@ function Register() {
       if (error.response) {
         setError(error.response.data?.message || "Unable to create account");
       } else {
-        setError("Unable to connect to Auth Service");
+        setError("Unable to connect to the auth service");
       }
 
       setLoading(false);
@@ -106,104 +164,107 @@ function Register() {
   };
 
   return (
-    <div className="register-page">
-      <div className="register-card">
-        {/* ================= LEFT SIDE ================= */}
-
-        <div className="register-section">
-          {/* Brand */}
-
-          <div className="brand">
-            <div className="brand-icon">
-              <span className="brand-arrow">↗</span>
-            </div>
-
-            <div>
-              <h1 className="brand-name">
-                Tiny<span>URL</span>
-              </h1>
-
-              <p className="brand-tagline">Short links. Big possibilities.</p>
-            </div>
+    <div className="auth-page">
+      <div className="auth-card">
+        <section className="auth-form-panel">
+          <div className="auth-form-top">
+            <Logo />
           </div>
 
-          {/* Register Content */}
+          <div className="auth-form-body">
+            <div className="auth-heading">
+              <h1>Create your account</h1>
+              <p>Start creating and managing short links.</p>
+            </div>
 
-          <div className="register-content">
-            <h1>Create your account</h1>
+            {error && (
+              <div className="alert alert--danger" role="alert">
+                <AlertIcon size={16} />
+                <span>{error}</span>
+              </div>
+            )}
 
-            <p className="register-subtitle">
-              Start creating simple links with TinyURL.
-            </p>
+            {success && (
+              <div className="alert alert--success" role="status">
+                <CheckIcon size={16} strokeWidth={2} />
+                <span>{success}</span>
+              </div>
+            )}
 
-            <form onSubmit={handleSubmit}>
-              {/* ================= USERNAME ================= */}
-
-              <div className="register-input-group">
+            <form className="form" onSubmit={handleSubmit}>
+              <div className="field">
                 <label htmlFor="username">Username</label>
 
-                <input
-                  id="username"
-                  type="text"
-                  placeholder="Enter your username"
-                  value={username}
-                  onChange={(e) => {
-                    setUsername(e.target.value);
-                    setError("");
-                  }}
-                  autoComplete="username"
-                  disabled={loading}
-                />
+                <div className="input">
+                  <AtSignIcon className="input-icon" size={18} />
+
+                  <input
+                    id="username"
+                    type="text"
+                    placeholder="your username"
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      setError("");
+                    }}
+                    autoComplete="username"
+                    disabled={loading}
+                  />
+                </div>
               </div>
 
-              {/* ================= EMAIL ================= */}
-
-              <div className="register-input-group">
+              <div className="field">
                 <label htmlFor="email">Email</label>
 
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setError("");
-                  }}
-                  autoComplete="email"
-                  disabled={loading}
-                />
+                <div className="input">
+                  <MailIcon className="input-icon" size={18} />
+
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError("");
+                    }}
+                    autoComplete="email"
+                    disabled={loading}
+                  />
+                </div>
               </div>
 
-              {/* ================= FULL NAME ================= */}
+              <div className="field">
+                <label htmlFor="fullName">Full name</label>
 
-              <div className="register-input-group">
-                <label htmlFor="fullName">Full Name</label>
+                <div className="input">
+                  <UserIcon className="input-icon" size={18} />
 
-                <input
-                  id="fullName"
-                  type="text"
-                  placeholder="Enter your full name"
-                  value={fullName}
-                  onChange={(e) => {
-                    setFullName(e.target.value);
-                    setError("");
-                  }}
-                  autoComplete="name"
-                  disabled={loading}
-                />
+                  <input
+                    id="fullName"
+                    type="text"
+                    placeholder="your full name"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      setError("");
+                    }}
+                    autoComplete="name"
+                    disabled={loading}
+                  />
+                </div>
               </div>
 
-              {/* ================= PASSWORD ================= */}
-
-              <div className="register-input-group">
+              <div className="field">
                 <label htmlFor="password">Password</label>
 
-                <div className="register-password-wrapper">
+                <div className="input">
+                  <LockIcon className="input-icon" size={18} />
+
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
+                    placeholder="create a password"
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -215,167 +276,54 @@ function Register() {
 
                   <button
                     type="button"
-                    className="register-password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
+                    className="input-action"
+                    onClick={() => setShowPassword((current) => !current)}
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
+                    aria-pressed={showPassword}
                     disabled={loading}
                   >
-                    {showPassword ? "◉" : "◌"}
+                    {showPassword ? (
+                      <EyeOffIcon size={18} />
+                    ) : (
+                      <EyeIcon size={18} />
+                    )}
                   </button>
                 </div>
 
-                {/* ================= PASSWORD CONDITIONS ================= */}
-
                 {password.length > 0 && (
-                  <div className="password-conditions">
-                    <p className="password-conditions-title">
-                      Password must contain:
-                    </p>
-
-                    {/* Length */}
-
-                    <div
-                      className={
-                        passwordConditions.length
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.length ? "✓" : "○"}
-                      </span>
-
-                      <span>8–16 characters</span>
-                    </div>
-
-                    {/* Uppercase */}
-
-                    <div
-                      className={
-                        passwordConditions.uppercase
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.uppercase ? "✓" : "○"}
-                      </span>
-
-                      <span>1 uppercase letter</span>
-                    </div>
-
-                    {/* Lowercase */}
-
-                    <div
-                      className={
-                        passwordConditions.lowercase
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.lowercase ? "✓" : "○"}
-                      </span>
-
-                      <span>1 lowercase letter</span>
-                    </div>
-
-                    {/* Number */}
-
-                    <div
-                      className={
-                        passwordConditions.number
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.number ? "✓" : "○"}
-                      </span>
-
-                      <span>1 number</span>
-                    </div>
-
-                    {/* Special Character */}
-
-                    <div
-                      className={
-                        passwordConditions.special
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.special ? "✓" : "○"}
-                      </span>
-
-                      <span>1 special character</span>
-                    </div>
-                  </div>
+                  <PasswordConditions password={password} />
                 )}
               </div>
 
-              {/* ================= ERROR ================= */}
-
-              {error && <div className="register-error">{error}</div>}
-
-              {/* ================= SUCCESS ================= */}
-
-              {success && <div className="register-success">{success}</div>}
-
-              {/* ================= SUBMIT ================= */}
-
               <button
                 type="submit"
-                className="register-button"
+                className="button button--primary button--block button--lg"
                 disabled={loading}
+                aria-busy={loading}
               >
                 {loading ? (
                   <>
-                    <span className="button-spinner"></span>
-                    <span>Creating Account...</span>
+                    <span className="spinner" />
+                    <span>Creating account</span>
                   </>
                 ) : (
                   <>
-                    <span>Create Account</span>
-                    <span className="register-arrow">→</span>
+                    <span>Create account</span>
+                    <ArrowRightIcon size={16} />
                   </>
                 )}
               </button>
             </form>
 
-            {/* Login Link */}
-
-            <p className="login-link-text">
-              Already have an account?
-              <Link to="/login">Sign in</Link>
+            <p className="auth-switch">
+              Already have an account? <Link to="/login">Sign in</Link>
             </p>
           </div>
-        </div>
+        </section>
 
-        {/* ================= RIGHT HERO ================= */}
-
-        <div className="register-hero">
-          <div className="register-hero-content">
-            <span className="register-hero-label">
-              SIMPLE&nbsp; • &nbsp;SAFE&nbsp; • &nbsp;YOURS
-            </span>
-
-            <h2>
-              Your links,
-              <br />
-              simplified.
-            </h2>
-
-            <div className="register-hero-line" />
-
-            <p>
-              Create short links and keep everything organized in one place.
-            </p>
-          </div>
-        </div>
+        <AuthAside variant="register" />
       </div>
     </div>
   );

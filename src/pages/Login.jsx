@@ -1,5 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import AuthAside from "../components/AuthAside";
+import Logo from "../components/Logo";
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  UserIcon,
+} from "../components/icons";
 import { login } from "../services/authService";
 
 function Login() {
@@ -10,14 +20,6 @@ function Login() {
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
-
-  const passwordConditions = {
-    length: password.length >= 8 && password.length <= 16,
-    uppercase: /[A-Z]/.test(password),
-    lowercase: /[a-z]/.test(password),
-    number: /[0-9]/.test(password),
-    special: /[^A-Za-z0-9]/.test(password),
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,7 +39,7 @@ function Login() {
           error.response.data?.message || "Invalid username or password",
         );
       } else {
-        setError("Unable to connect to Auth Service");
+        setError("Unable to connect to the auth service");
       }
 
       setIsLoading(false);
@@ -45,64 +47,32 @@ function Login() {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-card">
-        {/* ================= LEFT SIDE ================= */}
-
-        <section className="login-section">
-          {/* Logo */}
-
-          <div className="brand">
-            <div className="brand-icon">
-              <span className="brand-arrow">↗</span>
-            </div>
-
-            <div>
-              <h1 className="brand-name">
-                Tiny<span>URL</span>
-              </h1>
-
-              <p className="brand-tagline">Short links. Big possibilities.</p>
-            </div>
+    <div className="auth-page">
+      <div className="auth-card">
+        <section className="auth-form-panel">
+          <div className="auth-form-top">
+            <Logo />
           </div>
 
-          {/* Login content */}
+          <div className="auth-form-body">
+            <div className="auth-heading">
+              <h1>Sign in</h1>
+              <p>Use your TinyURL account to manage your links.</p>
+            </div>
 
-          <div className="login-content">
-            <h2>Welcome back</h2>
+            {error && (
+              <div className="alert alert--danger" role="alert">
+                <AlertIcon size={16} />
+                <span>{error}</span>
+              </div>
+            )}
 
-            <p className="login-subtitle">Sign in to your TinyURL account</p>
-
-            {error && <div className="error-message">{error}</div>}
-
-            <form onSubmit={handleSubmit}>
-              {/* Username */}
-
-              <div className="input-group">
+            <form className="form" onSubmit={handleSubmit}>
+              <div className="field">
                 <label htmlFor="username">Username</label>
 
-                <div className="input-wrapper">
-                  <svg
-                    className="input-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <circle
-                      cx="12"
-                      cy="8"
-                      r="4"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-
-                    <path
-                      d="M4 21C4 17.134 7.582 14 12 14C16.418 14 20 17.134 20 21"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                <div className="input">
+                  <UserIcon className="input-icon" size={18} />
 
                   <input
                     id="username"
@@ -112,7 +82,7 @@ function Login() {
                       setUsername(e.target.value);
                       setError("");
                     }}
-                    placeholder="Enter your username"
+                    placeholder="your username"
                     autoComplete="username"
                     required
                     disabled={isLoading}
@@ -120,37 +90,11 @@ function Login() {
                 </div>
               </div>
 
-              {/* Password */}
-
-              <div className="input-group">
+              <div className="field">
                 <label htmlFor="password">Password</label>
 
-                <div className="input-wrapper">
-                  <svg
-                    className="input-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <rect
-                      x="5"
-                      y="10"
-                      width="14"
-                      height="11"
-                      rx="2"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-
-                    <path
-                      d="M8 10V7C8 4.79 9.79 3 12 3C14.21 3 16 4.79 16 7V10"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-
-                    <circle cx="12" cy="15.5" r="1" fill="currentColor" />
-                  </svg>
+                <div className="input">
+                  <LockIcon className="input-icon" size={18} />
 
                   <input
                     id="password"
@@ -160,7 +104,7 @@ function Login() {
                       setPassword(e.target.value);
                       setError("");
                     }}
-                    placeholder="Enter your password"
+                    placeholder="your password"
                     autoComplete="current-password"
                     required
                     disabled={isLoading}
@@ -168,235 +112,50 @@ function Login() {
 
                   <button
                     type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
+                    className="input-action"
+                    onClick={() => setShowPassword((current) => !current)}
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
+                    aria-pressed={showPassword}
                     disabled={isLoading}
                   >
                     {showPassword ? (
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M3 3L21 21"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-
-                        <path
-                          d="M10.6 10.6C10.22 10.98 10 11.5 10 12C10 13.1 10.9 14 12 14C12.5 14 13.02 13.78 13.4 13.4"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-
-                        <path
-                          d="M9.88 4.24C10.56 4.08 11.27 4 12 4C17.5 4 21 12 21 12C21 12 20.05 14.17 18.2 16.15"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-
-                        <path
-                          d="M6.61 6.61C4.35 8.39 3 12 3 12C3 12 6.5 20 12 20C13.73 20 15.25 19.44 16.54 18.54"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-                      </svg>
+                      <EyeOffIcon size={18} />
                     ) : (
-                      <svg viewBox="0 0 24 24" fill="none">
-                        <path
-                          d="M2.5 12C2.5 12 6 5 12 5C18 5 21.5 12 21.5 12C21.5 12 18 19 12 19C6 19 2.5 12 2.5 12Z"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        />
-
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="3"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        />
-                      </svg>
+                      <EyeIcon size={18} />
                     )}
                   </button>
                 </div>
-
-                {/* Password Conditions */}
-
-                {password.length > 0 && (
-                  <div className="password-conditions">
-                    <p className="password-conditions-title">
-                      Password must contain:
-                    </p>
-
-                    <div
-                      className={
-                        passwordConditions.length
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.length ? "✓" : "○"}
-                      </span>
-
-                      <span>8–16 characters</span>
-                    </div>
-
-                    <div
-                      className={
-                        passwordConditions.uppercase
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.uppercase ? "✓" : "○"}
-                      </span>
-
-                      <span>1 uppercase letter</span>
-                    </div>
-
-                    <div
-                      className={
-                        passwordConditions.lowercase
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.lowercase ? "✓" : "○"}
-                      </span>
-
-                      <span>1 lowercase letter</span>
-                    </div>
-
-                    <div
-                      className={
-                        passwordConditions.number
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.number ? "✓" : "○"}
-                      </span>
-
-                      <span>1 number</span>
-                    </div>
-
-                    <div
-                      className={
-                        passwordConditions.special
-                          ? "password-condition valid"
-                          : "password-condition"
-                      }
-                    >
-                      <span className="condition-icon">
-                        {passwordConditions.special ? "✓" : "○"}
-                      </span>
-
-                      <span>1 special character</span>
-                    </div>
-                  </div>
-                )}
               </div>
-
-              {/* Sign In */}
 
               <button
                 type="submit"
-                className="signin-button"
+                className="button button--primary button--block button--lg"
                 disabled={isLoading}
+                aria-busy={isLoading}
               >
                 {isLoading ? (
                   <>
-                    <span className="button-spinner"></span>
-                    <span>Signing In...</span>
+                    <span className="spinner" />
+                    <span>Signing in</span>
                   </>
                 ) : (
                   <>
-                    <span>Sign In</span>
-                    <span className="arrow">→</span>
+                    <span>Sign in</span>
+                    <ArrowRightIcon size={16} />
                   </>
                 )}
               </button>
             </form>
 
-            {/* Register */}
-
-            <p className="register-text">
-              New here?
-              <Link to="/register">Create an account</Link>
+            <p className="auth-switch">
+              New to TinyURL? <Link to="/register">Create an account</Link>
             </p>
           </div>
         </section>
 
-        {/* ================= RIGHT SIDE ================= */}
-
-        <section className="hero-section">
-          <div className="hero-content">
-            <span className="hero-label">
-              SIMPLE&nbsp;&nbsp;•&nbsp;&nbsp;SAFE&nbsp;&nbsp;•&nbsp;&nbsp;YOURS
-            </span>
-
-            <h2>
-              Turn long URLs
-              <br />
-              into simple links.
-            </h2>
-
-            <div className="hero-line"></div>
-
-            <p>
-              Shorten, Share, Manage.
-              <br />
-              All in one place.
-            </p>
-          </div>
-
-          {/* Decorative chain */}
-
-          <div className="chain-decoration">
-            <div className="chain-ring ring-one"></div>
-            <div className="chain-ring ring-two"></div>
-          </div>
-
-          {/* Features */}
-
-          <div className="features">
-            <div className="feature">
-              <div className="feature-icon">⚡</div>
-
-              <div>
-                <strong>Fast</strong>
-                <span>Create short links in seconds</span>
-              </div>
-            </div>
-
-            <div className="feature">
-              <div className="feature-icon">◇</div>
-
-              <div>
-                <strong>Secure</strong>
-                <span>Your data is protected</span>
-              </div>
-            </div>
-
-            <div className="feature">
-              <div className="feature-icon">▮▮▮</div>
-
-              <div>
-                <strong>Manage</strong>
-                <span>Keep track of your links</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        <AuthAside variant="signin" />
       </div>
     </div>
   );
