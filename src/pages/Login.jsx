@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthAside from "../components/AuthAside";
+import ColdStartNotice from "../components/ColdStartNotice";
 import Logo from "../components/Logo";
 import {
   AlertIcon,
@@ -39,7 +40,9 @@ function Login() {
           error.response.data?.message || "Invalid username or password",
         );
       } else {
-        setError("Unable to connect to the auth service");
+        setError(
+          "Unable to reach the auth service. It may be waking up — please try again in a few minutes.",
+        );
       }
 
       setIsLoading(false);
@@ -59,6 +62,8 @@ function Login() {
               <h1>Sign in</h1>
               <p>Use your TinyURL account to manage your links.</p>
             </div>
+
+            <ColdStartNotice />
 
             {error && (
               <div className="alert alert--danger" role="alert">

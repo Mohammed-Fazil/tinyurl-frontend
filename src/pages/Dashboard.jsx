@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import ColdStartNotice from "../components/ColdStartNotice";
 import Navbar from "../components/Navbar";
 import UrlForm from "../components/UrlForm";
 import UrlList from "../components/UrlList";
@@ -20,7 +21,7 @@ function readError(error, fallback) {
     return error.response.data?.message || fallback;
   }
 
-  return "Unable to connect to the TinyURL service";
+  return "Unable to connect to the TinyURL service. It may be waking up — please try again in a few minutes.";
 }
 
 function Stat({ label, value, mono = false }) {
@@ -41,11 +42,14 @@ function Dashboard() {
   const [urls, setUrls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showWakeHint, setShowWakeHint] = useState(false);
   const [error, setError] = useState("");
   const [loadedAt, setLoadedAt] = useState(0);
   const hasLoaded = useRef(false);
 
   const loadUrls = useCallback(async () => {
+    setShowWakeHint(false);
+
     if (hasLoaded.current) {
       setRefreshing(true);
     } else {
@@ -94,6 +98,16 @@ function Dashboard() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!loading) {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => setShowWakeHint(true), 6000);
+
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   const handleDelete = async (id) => {
     try {
@@ -155,6 +169,8 @@ function Dashboard() {
             <span>Refresh</span>
           </button>
         </header>
+
+        {loading && showWakeHint && <ColdStartNotice />}
 
         <section className="stats" aria-label="Link summary">
           <Stat label="Total links" value={stats.total} />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthAside from "../components/AuthAside";
+import ColdStartNotice from "../components/ColdStartNotice";
 import Logo from "../components/Logo";
 import {
   AlertIcon,
@@ -156,7 +157,9 @@ function Register() {
       if (error.response) {
         setError(error.response.data?.message || "Unable to create account");
       } else {
-        setError("Unable to connect to the auth service");
+        setError(
+          "Unable to reach the auth service. It may be waking up — please try again in a few minutes.",
+        );
       }
 
       setLoading(false);
@@ -176,6 +179,8 @@ function Register() {
               <h1>Create your account</h1>
               <p>Start creating and managing short links.</p>
             </div>
+
+            <ColdStartNotice />
 
             {error && (
               <div className="alert alert--danger" role="alert">
